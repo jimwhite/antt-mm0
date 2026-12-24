@@ -19,7 +19,7 @@ rm -rf .ci /tmp/antt-mm0-target
 mkdir -p .ci
 
 rustup toolchain install nightly-2026-08-15 --profile minimal
-rustup component add clippy --toolchain stable
+rustup component add clippy rustfmt
 
 git clone --filter=blob:none https://github.com/anthropics/rattle "$RATTLE_ROOT"
 git -C "$RATTLE_ROOT" checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56

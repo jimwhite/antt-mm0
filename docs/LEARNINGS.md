@@ -157,7 +157,10 @@ an empty public Docker Hub auth entry in isolated `DOCKER_CONFIG`, rather than
 requesting an interactive unlock or storing real credentials. Scripts still honor `CARGO_TARGET_DIR`; this is build
 infrastructure, not a change to the trusted verification path. Local Docker checks also need an isolated target
 directory: reusing host-built binaries across different glibc versions produced
-loader errors until the container built in its own target path.
+loader errors until the container built in its own target path. The official
+image's active toolchain can be named `1.100.1` rather than `stable`, so installing
+clippy with `--toolchain stable` left the active toolchain without it. CI installs
+clippy and rustfmt for the active toolchain instead.
 
 A queued, waiting-for-approval, checkout-failing, or build-failing workflow is
 not a green validation. Conversely, these infrastructure outcomes say nothing
