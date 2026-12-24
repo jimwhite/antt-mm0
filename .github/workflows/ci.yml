@@ -17,7 +17,8 @@ jobs:
       - name: Run complete milestone gate in Linux Docker
         run: |
           mkdir -p "$RUNNER_TEMP/antt-mm0-docker-config"
-          printf '{"auths":{}}\n' > "$RUNNER_TEMP/antt-mm0-docker-config/config.json"
+          printf '{"auths":{"https://index.docker.io/v1/":{"auth":""}},"credsStore":"","credHelpers":{}}\n' \
+            > "$RUNNER_TEMP/antt-mm0-docker-config/config.json"
           DOCKER_CONFIG="$RUNNER_TEMP/antt-mm0-docker-config" \
             docker run --rm --init \
             -e CARGO_BUILD_JOBS=1 \

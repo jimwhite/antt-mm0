@@ -179,8 +179,8 @@ machinery. Prefer a narrow correct E2 over a broad unproved kernel.
   pinned image from `upstream.lock`. GitHub job-level `container:` is unsupported
   on the macOS runner. Keep the existing runner service; there is no need to run
   the Actions runner itself in Docker. CI uses an isolated `DOCKER_CONFIG` with
-  no credential helper for the public image; do not require an interactive macOS
-  keychain unlock. A dedicated Linux runner is a separate future simplification.
+  no credential helper and an empty public Docker Hub auth entry; do not require
+  an interactive macOS keychain unlock or store real registry credentials. A dedicated Linux runner is a separate future simplification.
 - Use `.ci/` under the workspace for isolated CI clones; it is ignored. Do not
   use `runner.temp` in job-level `env`, where that context is unavailable.
 - `CARGO_BUILD_JOBS=1` is intentional. CI also uses the short

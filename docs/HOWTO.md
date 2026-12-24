@@ -333,8 +333,9 @@ The workflow uses the selected branch/PR ref and `actions/checkout@v7.0.1`.
 It then runs `scripts/ci-linux.sh` through an explicit `docker run` in the
 pinned image from `upstream.lock`. Job-level `container:` is unsupported on the
 macOS runner; the runner must provide Docker, but its service need not be
-containerized. The workflow uses an isolated `DOCKER_CONFIG` without a keychain
-credential helper because the public image needs no interactive credentials. Isolated upstream clones live in ignored `.ci/`; `runner.temp`
+containerized. The workflow uses an isolated `DOCKER_CONFIG` with credential
+helpers disabled and an empty public Docker Hub auth entry, because Docker
+Desktop can otherwise auto-select a keychain helper even for public images. Isolated upstream clones live in ignored `.ci/`; `runner.temp`
 must not be used in job-level `env`. CI uses the short `/tmp/antt-mm0-target` Cargo directory to
 avoid macOS linker argument/path limits; `prove-e1.sh` honors `CARGO_TARGET_DIR`.
 The v8/32 GB profile is preferred for heavy builds, while `CARGO_BUILD_JOBS=1`
