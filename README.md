@@ -47,8 +47,9 @@ used by the selected AnTT theorem.
 
 ## Build and test
 
-CI uses the repository's self-hosted runner with a pinned Linux Docker image for
-release-mode upstream builds and fresh-capture proof checking. Local low-memory
+CI uses the repository's self-hosted runner with an explicit `docker run` in a
+pinned Linux image for release-mode upstream builds and fresh-capture proof
+checking. Local low-memory
 captures can use the debug profile
 below; their different producer build strings are preserved, not normalized.
 

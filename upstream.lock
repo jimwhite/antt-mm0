@@ -21,6 +21,7 @@ mm0_rs_lock_blob = "c7e005969097226fcf5b73116609ba114c52bfa0"
 [ci]
 container_image = "rust:1.100-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d"
 container_toolchain_observed = "rustc 1.100.1; gcc 12.2.0; Python 3.11.2; git 2.39.5"
+runner_mode = "explicit docker run on self-hosted macOS; job containers require Linux runners"
 
 [blobs]
 "antt/rust-toolchain.toml" = "ba379900e46b7ded6b5279b0eaf7bc020601f5c5"

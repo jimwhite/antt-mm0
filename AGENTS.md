@@ -174,11 +174,12 @@ machinery. Prefer a narrow correct E2 over a broad unproved kernel.
 
 ## CI, resources, and reproducibility
 
-- CI runs on `self-hosted` inside the pinned Linux Docker image from
-  `upstream.lock`, checks out `github.head_ref || github.ref` with
-  `actions/checkout@v7.0.1`, and builds upstream AnTT in release mode. Keep the
-  existing runner service; there is no need to run the Actions runner itself in
-  Docker. A dedicated Linux runner is a separate future simplification.
+- CI checks out `github.head_ref || github.ref` with `actions/checkout@v7.0.1`,
+  then invokes `scripts/ci-linux.sh` through an explicit `docker run` in the
+  pinned image from `upstream.lock`. GitHub job-level `container:` is unsupported
+  on the macOS runner. Keep the existing runner service; there is no need to run
+  the Actions runner itself in Docker. A dedicated Linux runner is a separate
+  future simplification.
 - Use `.ci/` under the workspace for isolated CI clones; it is ignored. Do not
   use `runner.temp` in job-level `env`, where that context is unavailable.
 - `CARGO_BUILD_JOBS=1` is intentional. CI also uses the short

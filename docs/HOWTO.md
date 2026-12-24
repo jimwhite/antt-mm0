@@ -311,6 +311,15 @@ docker run --rm -e CARGO_TARGET_DIR=/tmp/antt-mm0-docker-target \
     python3 scripts/check-docs.py'
 ```
 
+For the complete release gate in the same Linux image used by CI:
+
+```sh
+docker run --rm --init -e CARGO_BUILD_JOBS=1 \
+  -v "$PWD:/work" -w /work \
+  rust:1.100-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d \
+  bash /work/scripts/ci-linux.sh
+```
+
 Push normally to run the self-hosted release workflow, then inspect:
 
 ```sh
@@ -321,8 +330,9 @@ gh run view RUN_ID --log-failed
 ```
 
 The workflow uses the selected branch/PR ref and `actions/checkout@v7.0.1`.
-All steps run in the pinned Linux Docker image from `upstream.lock`; the local
-runner must provide Docker, but the runner service itself need not be
+It then runs `scripts/ci-linux.sh` through an explicit `docker run` in the
+pinned image from `upstream.lock`. Job-level `container:` is unsupported on the
+macOS runner; the runner must provide Docker, but its service need not be
 containerized. Isolated upstream clones live in ignored `.ci/`; `runner.temp`
 must not be used in job-level `env`. CI uses the short `/tmp/antt-mm0-target` Cargo directory to
 avoid macOS linker argument/path limits; `prove-e1.sh` honors `CARGO_TARGET_DIR`.
