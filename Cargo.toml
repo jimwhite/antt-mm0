@@ -1,0 +1,13 @@
+[package]
+name = "antt-mm0"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Independent MM0 proof packaging and verification for AnTT"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+
+[profile.release]
+overflow-checks = true

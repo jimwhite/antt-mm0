@@ -1,0 +1,2 @@
+id : (A : Type 0) → (a : A) → A
+id = λ B b. b

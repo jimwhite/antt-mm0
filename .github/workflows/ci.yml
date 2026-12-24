@@ -1,0 +1,64 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: self-hosted
+    env:
+      CARGO_BUILD_JOBS: 1
+      RATTLE_ROOT: ${{ runner.temp }}/rattle
+      MM0_ROOT: ${{ runner.temp }}/mm0
+      MM0_BIN: ${{ runner.temp }}/mm0-bin
+      MM0_C: ${{ runner.temp }}/mm0-bin/mm0-c
+      MM0_RS: ${{ runner.temp }}/mm0-bin/mm0-rs
+      ANTT_EXPORT: ${{ runner.temp }}/rattle/antt/target/release/antt-export
+      ANTT_CORE: ${{ runner.temp }}/rattle/antt/target/release/antt-core
+      MATCH_FIXTURES: 0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchains
+        run: |
+          rustup toolchain install nightly-2026-08-15 --profile minimal
+          rustup component add clippy --toolchain stable
+      - name: Clone locked Rattle and MM0 revisions
+        run: |
+          git clone --filter=blob:none https://github.com/anthropics/rattle "$RATTLE_ROOT"
+          git -C "$RATTLE_ROOT" checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          git clone --filter=blob:none https://github.com/digama0/mm0 "$MM0_ROOT"
+          git -C "$MM0_ROOT" checkout d2ba6e7d019bdd6134dd89b477becb7fc6e71e43
+      - name: Check locked inputs and rule inventory
+        run: |
+          scripts/check-upstream-lock.sh
+          scripts/inventory-rules.py --rattle "$RATTLE_ROOT" --output /tmp/rules.csv --implemented
+          cmp /tmp/rules.csv spec/rules.csv
+      - name: Test and lint the independent tooling
+        run: |
+          cargo test --locked
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo fmt --all -- --check
+      - name: Build and validate MM0 with specification parser
+        run: |
+          scripts/bootstrap-mm0.sh
+          scripts/validate-mm0.sh
+      - name: Build AnTT capture and differential tools (release)
+        run: |
+          cd "$RATTLE_ROOT/antt"
+          cargo +nightly-2026-08-15 build --release --locked -p antt-export -p antt-core -p antt
+      - name: Reproduce E1 capture and differential oracle
+        run: |
+          scripts/capture-e1.sh
+          scripts/diff-e1.sh
+      - name: Reproduce and verify the fixed E1 theory
+        run: scripts/validate-e1-base.sh
+      - name: Generate and independently verify fresh release E1 proof
+        run: |
+          PACKAGE="$PWD/build/e1-capture/package" REQUEST="$PWD/build/e1-capture/request.bin" \
+            OUT="$PWD/build/e1-proof" MATCH_FIXTURES=0 scripts/prove-e1.sh
+          PACKAGE="$PWD/build/e1-capture/package" REQUEST="$PWD/build/e1-capture/request.bin" \
+            PROOF="$PWD/build/e1-proof" scripts/test-proof-attacks.sh
+          cargo run --locked -- inspect --proof build/e1-proof --show-assumptions --show-rule-coverage

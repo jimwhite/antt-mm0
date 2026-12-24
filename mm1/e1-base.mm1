@@ -1,0 +1,209 @@
+import "peano_hex.mm1";
+
+-- Fixed format tags as flat strings.
+def antt_header_magic: string =
+  $ (ch x6 x1) ': (ch x6 xe) ': (ch x7 x4) ': (ch x7 x4) ': (ch x2 x0) ': (ch x7 x3) ': (ch x7 x4)
+': (ch x6 xf) ': (ch x7 x2) ': (ch x6 x5) ': (ch x6 x4) ': (ch x2 x0) ': (ch x6 x9) ': (ch x7
+x4) ': (ch x6 x5) ': (ch x6 xd) ': (ch x7 x3) ': (ch x2 x0) ': (ch x3 x2) ': s0 $;
+def antt_request_magic: string =
+  $ (ch x4 x1) ': (ch x4 xe) ': (ch x5 x4) ': (ch x5 x4) ': (ch x2 xd) ': (ch x4 xd) ': (ch x4 xd)
+': (ch x3 x0) ': (ch x2 xd) ': (ch x5 x2) ': (ch x4 x5) ': (ch x5 x1) ': (ch x5 x5) ': (ch x4
+x5) ': (ch x5 x3) ': (ch x5 x4) ': s0 $;
+def antt_iface_magic: string =
+  $ (ch x6 x1) ': (ch x6 xe) ': (ch x7 x4) ': (ch x7 x4) ': (ch x2 x0) ': (ch x6 x4) ': (ch x6 x5)
+': (ch x6 x6) ': (ch x2 x0) ': (ch x6 x9) ': (ch x6 x6) ': (ch x6 x1) ': (ch x6 x3) ': (ch x6
+x5) ': s0 $;
+def antt_body_magic: string =
+  $ (ch x6 x1) ': (ch x6 xe) ': (ch x7 x4) ': (ch x7 x4) ': (ch x2 x0) ': (ch x6 x4) ': (ch x6 x5)
+': (ch x6 x6) ': (ch x2 x0) ': (ch x6 x2) ': (ch x6 xf) ': (ch x6 x4) ': (ch x7 x9) ': s0 $;
+-- Generic E1 schema. No axiom is tied to a concrete request or theorem.
+strict free sort idx;
+term iz: idx;
+term isuc: idx > idx;
+strict free sort lvl;
+term l0: lvl;
+term lsuc: lvl > lvl;
+strict free sort raw;
+term rvar: idx > raw;
+term rtype: raw;
+term rpi: raw > raw > raw;
+term rlambda: raw > raw;
+strict free sort ann;
+term avar: idx > ann;
+term atype: lvl > ann;
+term api: lvl > lvl > ann > ann > ann;
+term alam: ann > ann > ann > ann;
+strict free sort ctx;
+term cempty: ctx;
+term cext: ctx > ann > ctx;
+
+term Erase (A: ann) (R: raw): wff;
+axiom Erase_var (i: idx): $ Erase (avar i) (rvar i) $;
+-- rtype is exactly raw Type 0, never Type 1 or another level.
+axiom Erase_type: $ Erase (atype l0) rtype $;
+axiom Erase_pi (la lb: lvl) (A B: ann) (R S: raw):
+  $ Erase A R $ > $ Erase B S $ > $ Erase (api la lb A B) (rpi R S) $;
+axiom Erase_lam (A B b: ann) (R: raw):
+  $ Erase b R $ > $ Erase (alam A B b) (rlambda R) $;
+
+term LevelMax (a b c: lvl): wff;
+axiom LevelMax_0 (a: lvl): $ LevelMax l0 a a $;
+axiom LevelMax_S0 (a: lvl): $ LevelMax (lsuc a) l0 (lsuc a) $;
+axiom LevelMax_SS (a b c: lvl):
+  $ LevelMax a b c $ > $ LevelMax (lsuc a) (lsuc b) (lsuc c) $;
+term Shift1 (A B: ann): wff;
+axiom Shift1_var (i: idx): $ Shift1 (avar i) (avar (isuc i)) $;
+axiom Shift1_type (l: lvl): $ Shift1 (atype l) (atype l) $;
+term Lookup (G: ctx) (i: idx) (A: ann): wff;
+axiom Lookup_0 (G: ctx) (A B: ann):
+  $ Shift1 A B $ > $ Lookup (cext G A) iz B $;
+axiom Lookup_S (G: ctx) (A B C: ann) (i: idx):
+  $ Lookup G i C $ > $ Shift1 C B $ > $ Lookup (cext G A) (isuc i) B $;
+
+term HasType (G: ctx) (A T: ann): wff;
+term IsType (G: ctx) (A: ann) (l: lvl): wff;
+axiom IsType_Type (G: ctx) (l: lvl): $ IsType G (atype l) (lsuc l) $;
+axiom IsType_of_HasType (G: ctx) (A: ann) (l: lvl):
+  $ HasType G A (atype l) $ > $ IsType G A l $;
+axiom IsType_Pi (G: ctx) (A B: ann) (la lb l: lvl):
+  $ IsType G A la $ > $ IsType (cext G A) B lb $ > $ LevelMax la lb l $ >
+  $ IsType G (api la lb A B) l $;
+axiom HasType_var (G: ctx) (i: idx) (A: ann):
+  $ Lookup G i A $ > $ HasType G (avar i) A $;
+axiom HasType_lam (G: ctx) (A B b: ann) (la lb l: lvl):
+  $ IsType G A la $ > $ IsType (cext G A) B lb $ >
+  $ HasType (cext G A) b B $ > $ LevelMax la lb l $ >
+  $ HasType G (alam A B b) (api la lb A B) $;
+
+term Printable (c: char): wff;
+axiom Printable_intro (c: char): $ c < 16 * 8 $ > $ Printable c $;
+term PrintableStr (s: string): wff;
+axiom PrintableStr_0: $ PrintableStr s0 $;
+axiom PrintableStr_cons (c: char) (s: string):
+  $ Printable c $ > $ PrintableStr s $ > $ PrintableStr (c ': s) $;
+
+def U8 (s t: string) (n: nat): wff = $ s = n : t $;
+def u32le (a b c d: nat): nat =
+  $ a + (16 * 16) * (b + (16 * 16) * (c + (16 * 16) * d)) $;
+def u64le (a b c d e f g h: nat): nat =
+  $ a + (16 * 16) * (b + (16 * 16) * (c + (16 * 16) *
+    (d + (16 * 16) * (e + (16 * 16) * (f + (16 * 16) *
+    (g + (16 * 16) * h)))))) $;
+term U32 (s t: string) (n: nat): wff;
+axiom U32_intro (s a b c t: string) (n0 n1 n2 n3 n: nat):
+  $ U8 s a n0 $ > $ U8 a b n1 $ > $ U8 b c n2 $ > $ U8 c t n3 $ >
+  $ u32le n0 n1 n2 n3 = n $ > $ U32 s t n $;
+term U64 (s t: string) (n: nat): wff;
+axiom U64_intro (s a b c d e f g t: string)
+  (n0 n1 n2 n3 n4 n5 n6 n7 n: nat):
+  $ U8 s a n0 $ > $ U8 a b n1 $ > $ U8 b c n2 $ > $ U8 c d n3 $ >
+  $ U8 d e n4 $ > $ U8 e f n5 $ > $ U8 f g n6 $ > $ U8 g t n7 $ >
+  $ u64le n0 n1 n2 n3 n4 n5 n6 n7 = n $ > $ U64 s t n $;
+
+-- Flat direct consumption with no structured concatenation or Peano len.
+term TakeN (n: nat) (s p t: string): wff;
+axiom TakeN_0 (s: string): $ TakeN 0 s s0 s $;
+axiom TakeN_S (n: nat) (s p t: string) (c: char):
+  $ TakeN n s p t $ > $ TakeN (suc n) (c ': s) (c ': p) t $;
+-- Equality substitution keeps numeric normalization bounded to small chunks.
+axiom TakeN_cast (n m: nat) (s p t: string):
+  $ n = m $ > $ TakeN n s p t $ > $ TakeN m s p t $;
+term StrLen (s: string) (n: nat): wff;
+axiom StrLen_0: $ StrLen s0 0 $;
+axiom StrLen_cons (c: char) (s: string) (n: nat):
+  $ StrLen s n $ > $ StrLen (c ': s) (suc n) $;
+term Exact (p s t: string): wff;
+axiom Exact_intro (p s t: string) (n: nat):
+  $ StrLen p n $ > $ TakeN n s p t $ > $ Exact p s t $;
+term BytesField (s t p: string): wff;
+axiom BytesField_intro (s t p u: string) (n: nat):
+  $ U64 s t n $ > $ TakeN n t p u $ > $ BytesField s u p $;
+term StrField (s t p: string): wff;
+axiom StrField_intro (s t p: string):
+  $ BytesField s t p $ > $ PrintableStr p $ > $ StrField s t p $;
+
+-- Definitional unary 32, matching the index produced by take_proof(32).
+def digest_size: nat = $ suc (suc (suc (suc (suc (suc (suc (suc
+  (suc (suc (suc (suc (suc (suc (suc (suc 16))))))))))))))) $;
+term DefItem (s t name iface body beside: string) (item admission: nat): wff;
+axiom DefItem_intro (s a b c d e f g h t name iface body beside dg1 dg2: string)
+  (kind item admission: nat):
+  $ U8 s a kind $ > $ kind = 1 $ >
+  $ StrField a b name $ > $ U32 b c item $ > $ U8 c d admission $ >
+  $ TakeN digest_size d dg1 e $ > $ BytesField e f iface $ >
+  $ TakeN digest_size f dg2 g $ > $ BytesField g h body $ >
+  $ BytesField h t beside $ >
+  $ DefItem s t name iface body beside item admission $;
+
+term PrefixItems (n: nat) (s t: string): wff;
+axiom PrefixItems_0 (s: string): $ PrefixItems 0 s s $;
+axiom PrefixItems_succ (s t u name iface body beside: string) (n admission: nat):
+  $ PrefixItems n s t $ > $ DefItem t u name iface body beside n admission $ >
+  $ PrefixItems (suc n) s u $;
+term StrictBeside (s: string): wff;
+axiom StrictBeside_intro (s t: string):
+  $ U32 s t 0 $ > $ U32 t s0 0 $ > $ StrictBeside s $;
+
+term Header (s t: string) (count: nat): wff;
+axiom Header_intro (s a b c d t build made: string) (clean count: nat):
+  $ StrField s a antt_header_magic $ >
+  $ StrField a b build $ > $ StrField b c made $ >
+  $ U8 c d clean $ > $ clean = 1 $ > $ U32 d t count $ >
+  $ Header s t count $;
+term E1Export (s root iface body: string) (n: nat): wff;
+axiom E1Export_intro (s a b root iface body beside: string)
+  (n admission: nat):
+  $ Header s a (suc n) $ > $ PrefixItems n a b $ >
+  $ DefItem b s0 root iface body beside n admission $ > $ admission = 1 $ >
+  $ StrictBeside beside $ > $ E1Export s root iface body n $;
+
+term RequestFields (s root export iface body: string) (item: nat): wff;
+axiom RequestFields_intro
+  (s a b c d e f g h root export iface body: string)
+  (version profile policy item: nat):
+  $ Exact antt_request_magic s a $ >
+  $ U32 a b version $ > $ version = 1 $ >
+  $ U8 b c profile $ > $ profile = 1 $ >
+  $ U8 c d policy $ > $ policy = 0 $ > $ U32 d e item $ >
+  $ StrField e f root $ > $ BytesField f g export $ >
+  $ BytesField g h iface $ > $ BytesField h s0 body $ >
+  $ RequestFields s root export iface body item $;
+
+term IdxNat (i: idx) (n: nat): wff;
+axiom IdxNat_zero: $ IdxNat iz 0 $;
+axiom IdxNat_succ (i: idx) (n: nat):
+  $ IdxNat i n $ > $ IdxNat (isuc i) (suc n) $;
+term RawTerm (s t: string) (R: raw): wff;
+axiom RawTerm_var (s a t: string) (tag n: nat) (i: idx):
+  $ U8 s a tag $ > $ tag = 1 $ > $ U32 a t n $ > $ IdxNat i n $ >
+  $ RawTerm s t (rvar i) $;
+axiom RawTerm_type (s a b t: string) (tag constant count: nat):
+  $ U8 s a tag $ > $ tag = 5 $ >
+  $ U64 a b constant $ > $ constant = 0 $ > $ U32 b t count $ > $ count = 0 $ >
+  $ RawTerm s t rtype $;
+axiom RawTerm_pi (s a b t: string) (tag: nat) (A B: raw):
+  $ U8 s a tag $ > $ tag = 6 $ > $ RawTerm a b A $ > $ RawTerm b t B $ >
+  $ RawTerm s t (rpi A B) $;
+axiom RawTerm_lam (s a t: string) (tag: nat) (A: raw):
+  $ U8 s a tag $ > $ tag = 7 $ > $ RawTerm a t A $ > $ RawTerm s t (rlambda A) $;
+
+term IfaceMessage (s: string) (R: raw): wff;
+axiom IfaceMessage_intro (s a b c: string) (arity marker: nat) (R: raw):
+  $ StrField s a antt_iface_magic $ > $ U32 a b arity $ > $ arity = 0 $ >
+  $ RawTerm b c R $ > $ U8 c s0 marker $ > $ marker = 16 * 15 + 15 $ >
+  $ IfaceMessage s R $;
+term BodyMessage (s: string) (R: raw): wff;
+axiom BodyMessage_intro (s a b: string) (marker: nat) (R: raw):
+  $ StrField s a antt_body_magic $ >
+  $ RawTerm a b R $ > $ U8 b s0 marker $ > $ marker = 16 * 15 + 15 $ >
+  $ BodyMessage s R $;
+
+term RequestValid (s: string) (T B: raw): wff;
+axiom RequestValid_intro (request root export iface body: string)
+  (n: nat) (A B: ann) (l: lvl) (T R: raw):
+  $ RequestFields request root export iface body n $ >
+  $ E1Export export root iface body n $ >
+  $ IfaceMessage iface T $ > $ BodyMessage body R $ >
+  $ Erase A T $ > $ Erase B R $ >
+  $ IsType cempty A l $ > $ HasType cempty B A $ >
+  $ RequestValid request T R $;

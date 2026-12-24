@@ -1,0 +1,7 @@
+*.bin binary
+*.mmb binary
+*.export binary
+*.core.antt text eol=lf
+*.mm0 text eol=lf
+*.mm1 text eol=lf
+*.sh text eol=lf

@@ -1,0 +1,8 @@
+format=antt-export
+schema=antt stored items 2
+profile=e1-capture-only
+bytes=5359
+sha256=64362a35002f9e5293878484d773100b7f1b1f37029dea731b73b7a2a010b6bb
+build=src-037afec59b412f897e87a2d9bd3b4d1a606fd9c339bd07db2dd0c0265f016add
+clean=true
+items=8
