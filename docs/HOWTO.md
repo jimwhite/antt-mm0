@@ -136,6 +136,9 @@ Then:
 ```sh
 scripts/capture-e1.sh
 scripts/diff-e1.sh
+# Linux runs both kernels. macOS records new-only because proved is Linux-only.
+# On Linux you can explicitly request one kernel:
+DIFF_REFERENCE=new scripts/diff-e1.sh
 ```
 
 Capture parses the container, checks producer message digests, and re-encodes
@@ -296,6 +299,18 @@ application/substitution slice, not a rewrite of the current verified E1 path.
 
 ## 11. CI operations
 
+For a local Linux-container smoke test, use an isolated target directory rather
+than the host's `target/` (their glibc/toolchain artifacts may be incompatible):
+
+```sh
+docker run --rm -e CARGO_TARGET_DIR=/tmp/antt-mm0-docker-target \
+  -v "$PWD:/work" -w /work \
+  rust:1.100-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d \
+  bash -c 'rustup component add clippy && cargo test --locked && \
+    cargo clippy --locked --all-targets -- -D warnings && \
+    python3 scripts/check-docs.py'
+```
+
 Push normally to run the self-hosted release workflow, then inspect:
 
 ```sh
@@ -306,8 +321,10 @@ gh run view RUN_ID --log-failed
 ```
 
 The workflow uses the selected branch/PR ref and `actions/checkout@v7.0.1`.
-Isolated upstream clones live in ignored `.ci/`; `runner.temp` must not be used
-in job-level `env`. CI uses the short `/tmp/antt-mm0-target` Cargo directory to
+All steps run in the pinned Linux Docker image from `upstream.lock`; the local
+runner must provide Docker, but the runner service itself need not be
+containerized. Isolated upstream clones live in ignored `.ci/`; `runner.temp`
+must not be used in job-level `env`. CI uses the short `/tmp/antt-mm0-target` Cargo directory to
 avoid macOS linker argument/path limits; `prove-e1.sh` honors `CARGO_TARGET_DIR`.
 The v8/32 GB profile is preferred for heavy builds, while `CARGO_BUILD_JOBS=1`
 remains the conservative default.

@@ -37,7 +37,9 @@ MIR/ELF, semantic consistency, and verified checker binaries are not implemented
 - **Rust capture and MM1 generation are untrusted.** They may improve rejection
   and diagnostics, but successful assurance requires parser-enabled MM0.
 - **Differential agreement is testing, not soundness.** `antt-core --kernel both`
-  is an oracle. It never upgrades an assurance label.
+  is an oracle available on Linux. The proved kernel is Linux-only, so macOS CI
+  runs `new` and reports that limitation; never claim both ran there. Neither
+  oracle upgrades an assurance label.
 - **No silent profile widening.** Unsupported tags, declarations, dependencies,
   admission modes, universe rules, or policies are non-success.
 - **Resource exhaustion is inconclusive.** A timeout, OOM, stack overflow, or
@@ -172,8 +174,11 @@ machinery. Prefer a narrow correct E2 over a broad unproved kernel.
 
 ## CI, resources, and reproducibility
 
-- CI runs on `self-hosted`, checks out `github.head_ref || github.ref` with
-  `actions/checkout@v7.0.1`, and builds upstream AnTT in release mode.
+- CI runs on `self-hosted` inside the pinned Linux Docker image from
+  `upstream.lock`, checks out `github.head_ref || github.ref` with
+  `actions/checkout@v7.0.1`, and builds upstream AnTT in release mode. Keep the
+  existing runner service; there is no need to run the Actions runner itself in
+  Docker. A dedicated Linux runner is a separate future simplification.
 - Use `.ci/` under the workspace for isolated CI clones; it is ignored. Do not
   use `runner.temp` in job-level `env`, where that context is unavailable.
 - `CARGO_BUILD_JOBS=1` is intentional. CI also uses the short

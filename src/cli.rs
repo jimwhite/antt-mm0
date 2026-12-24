@@ -216,8 +216,11 @@ fn inspect(args: &[String]) -> Result<()> {
 
 fn diff(args: &[String]) -> Result<()> {
     let options = options(args, &["--package", "--reference", "--report"], &[])?;
-    if required(&options, "--reference")? != "both" {
-        return Err(Error::unsupported("differential reference must be 'both'"));
+    let reference = required(&options, "--reference")?;
+    if !matches!(reference, "both" | "new") {
+        return Err(Error::unsupported(
+            "differential reference must be 'both' or 'new'",
+        ));
     }
     let package_dir = Path::new(required(&options, "--package")?);
     let source = package_dir.join("source.core.antt");
@@ -226,12 +229,12 @@ fn diff(args: &[String]) -> Result<()> {
     let antt_core = std::env::var_os("ANTT_CORE").unwrap_or_else(|| "antt-core".into());
     let output = std::process::Command::new(&antt_core)
         .arg("--kernel")
-        .arg("both")
+        .arg(reference)
         .arg(&source)
         .output()
         .map_err(|e| Error::missing(format!("cannot run ANTT_CORE {:?}: {e}", antt_core)))?;
     let report = format!(
-        "differential_oracle=antt-core --kernel both\nsource={}\nstatus={}\nstdout:\n{}\nstderr:\n{}\n",
+        "differential_oracle=antt-core --kernel {reference}\nsource={}\nstatus={}\nstdout:\n{}\nstderr:\n{}\n",
         source.display(), output.status,
         String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr),
     );
@@ -244,7 +247,7 @@ fn diff(args: &[String]) -> Result<()> {
         )));
     }
     println!(
-        "upstream both-kernel oracle accepted; not MM0 soundness evidence (report {})",
+        "upstream {reference}-kernel oracle accepted; not MM0 soundness evidence (report {})",
         report_path.display()
     );
     Ok(())

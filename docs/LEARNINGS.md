@@ -145,14 +145,23 @@ could not fetch the run SHA; no repository build step ran. The workflow now uses
 the selected `github.head_ref || github.ref` with `actions/checkout@v7.0.1`.
 `runner.temp` was also invalid in job-level `env`, so isolated upstream clones
 live in `.ci/` under `github.workspace`. A later macOS step failed in `xcrun`
-with `errno=Argument list too long` during linking. CI uses a short Cargo target
-path and scripts honor `CARGO_TARGET_DIR`; this is a build-environment workaround,
-not a change to the trusted verification path.
+with `errno=Argument list too long` during linking. The short Cargo target path
+did not remove that host linker error. CI now runs all steps in a pinned Linux
+Docker image, avoiding the macOS linker from the critical path. Scripts still
+honor `CARGO_TARGET_DIR`; this is build infrastructure, not a change to the
+trusted verification path. Local Docker checks also need an isolated target
+directory: reusing host-built binaries across different glibc versions produced
+loader errors until the container built in its own target path.
 
 A queued, waiting-for-approval, checkout-failing, or build-failing workflow is
 not a green validation. Conversely, these infrastructure outcomes say nothing
 about the validity of the already locally checked E1 proof. Record each layer
 separately.
+
+The upstream proved kernel is Linux-only. The successful both-kernel differential
+was therefore run on Linux; macOS CI uses `new` and records that it is new-only.
+This is not a silent reduction in claimed MM0 assurance, which never depended on
+either upstream kernel. A future Linux release runner can repeat both remotely.
 
 ## 11. The remaining hard problems are not solved by E1
 

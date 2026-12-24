@@ -47,8 +47,9 @@ used by the selected AnTT theorem.
 
 ## Build and test
 
-CI uses the repository's self-hosted runner for release-mode upstream builds and
-fresh-capture proof checking. Local low-memory captures can use the debug profile
+CI uses the repository's self-hosted runner with a pinned Linux Docker image for
+release-mode upstream builds and fresh-capture proof checking. Local low-memory
+captures can use the debug profile
 below; their different producer build strings are preserved, not normalized.
 
 The Rust CLI has no third-party crate dependencies:
