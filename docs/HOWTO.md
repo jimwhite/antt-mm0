@@ -25,6 +25,11 @@ export MM0_ROOT=/path/to/mm0
 scripts/check-upstream-lock.sh
 ```
 
+For VS Code development, **Dev Containers: Reopen in Container** uses the pinned
+Linux image and installs both Rust toolchains. Its first-time setup runs the MM0
+bootstrap and smoke tests below and exports the MM0 paths automatically. Rattle
+remains a separate, unmodified checkout; set `RATTLE_ROOT` before producer work.
+
 Expected successful output ends with `upstream commit and document blob locks
 verified`. A pin mismatch is a review event, not something to bypass.
 
