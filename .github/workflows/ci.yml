@@ -11,16 +11,18 @@ jobs:
     runs-on: self-hosted
     env:
       CARGO_BUILD_JOBS: 1
-      RATTLE_ROOT: ${{ runner.temp }}/rattle
-      MM0_ROOT: ${{ runner.temp }}/mm0
-      MM0_BIN: ${{ runner.temp }}/mm0-bin
-      MM0_C: ${{ runner.temp }}/mm0-bin/mm0-c
-      MM0_RS: ${{ runner.temp }}/mm0-bin/mm0-rs
-      ANTT_EXPORT: ${{ runner.temp }}/rattle/antt/target/release/antt-export
-      ANTT_CORE: ${{ runner.temp }}/rattle/antt/target/release/antt-core
+      RATTLE_ROOT: ${{ github.workspace }}/.ci/rattle
+      MM0_ROOT: ${{ github.workspace }}/.ci/mm0
+      MM0_BIN: ${{ github.workspace }}/.ci/mm0-bin
+      MM0_C: ${{ github.workspace }}/.ci/mm0-bin/mm0-c
+      MM0_RS: ${{ github.workspace }}/.ci/mm0-bin/mm0-rs
+      ANTT_EXPORT: ${{ github.workspace }}/.ci/rattle/antt/target/release/antt-export
+      ANTT_CORE: ${{ github.workspace }}/.ci/rattle/antt/target/release/antt-core
       MATCH_FIXTURES: 0
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare isolated CI directory
+        run: rm -rf .ci && mkdir -p .ci
       - name: Install pinned Rust toolchains
         run: |
           rustup toolchain install nightly-2026-08-15 --profile minimal

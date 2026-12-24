@@ -1,5 +1,6 @@
 /target/
 /build/
+/.ci/
 *.tmp
 *.corrupt.mmb
 __pycache__/
