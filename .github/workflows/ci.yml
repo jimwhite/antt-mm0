@@ -47,6 +47,7 @@ jobs:
           cargo test --locked
           cargo clippy --locked --all-targets -- -D warnings
           cargo fmt --all -- --check
+          python3 scripts/check-docs.py
       - name: Build and validate MM0 with specification parser
         run: |
           scripts/bootstrap-mm0.sh

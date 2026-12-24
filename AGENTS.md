@@ -96,6 +96,7 @@ The Rust CLI intentionally has no third-party crate dependencies.
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+python3 scripts/check-docs.py
 ```
 
 With `MM0_C` pointing to a parser-enabled verifier:

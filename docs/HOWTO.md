@@ -17,6 +17,7 @@ Use separate checkouts; do not edit them.
 | `MM0_RS` | Pinned MM1 compiler executable, needed for generation only |
 | `ANTT_EXPORT` | Upstream `antt-export` producer |
 | `ANTT_CORE` | Upstream both-kernel differential oracle |
+| `CARGO_TARGET_DIR` | Optional target override; proof scripts honor it, including short CI paths |
 
 ```sh
 export RATTLE_ROOT=/path/to/rattle
@@ -85,7 +86,11 @@ issue.
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+python3 scripts/check-docs.py
 ```
+
+The documentation gate checks required guidance, local Markdown links, trust
+invariants in `AGENTS.md`, and complete phase 0–11 coverage.
 
 The suite includes SHA-256 vectors, request round trips, term/back-reference
 tests, the complete upstream golden export, real-capture adversarial repacks,

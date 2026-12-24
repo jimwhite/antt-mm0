@@ -61,6 +61,15 @@ about an evaluator is not automatically a theorem about its compiled binary.
 An upstream `accepted`, a signed cache, a passing test execution, or a proof
 about different bytes never earns one of these labels.
 
+Beyond the small E1 request, packages must distinguish statement-only from
+proof-body binding and carry original bytes or an independently verified binding,
+canonical item identities and exact interfaces/bodies, ordered dependencies,
+derivation witnesses, theory/profile IDs, proof artifacts, and root claims.
+Producer verdicts, source hashes, timestamps, and benchmark results are audit
+metadata, not certificates. Content IDs help caching but do not prove an
+assertion. Strict comparison uses exact verified content; cryptographic hashes
+enter the TCB only under separately reviewed assumptions.
+
 ## Milestone A, refined
 
 ### A0 -- Reproducible baseline
@@ -382,6 +391,32 @@ recomputed hashes.
 - Large/nightly runs record hardware, commits, fuel/memory/time, cold/warm cache,
   workers, proof size, and independent-check cost. Distributed chunks compose
   only through checked linkage. Timeout is not logical rejection.
+
+## Pinned sources and research inputs
+
+Read implementation sources at the commits in `upstream.lock`, not moving branch
+heads. Primary inputs are:
+
+- Rattle/AnTT `antt/docs/export-format.md`, `kernel/theory.md`,
+  `kernel/theory-index.md`, `kernel/theory-universe.md`, `kernel/theory-data.md`,
+  `kernel/raw-terms.md`, `kernel/wire.md`, `kernel/lowering-contract.md`,
+  `kernel/signatures.md`, `kernel/sealed.md`, `kernel/interface.md`, and
+  `native-extensions.md`; the export vectors in `antt/crates/antt-export/tests/`.
+- Rattle's `rattle/bootstrap/recheck/README.md`, `recheck.sh`, and `Result.antt`,
+  plus the MIR guarantee and backend-refinement documents. These provide an
+  integration skeleton and exact claims, not trusted certificates.
+- MM0's `mm0.md`, `mm0-c/` and MMB format documentation, and `examples/` Peano,
+  `peano_hex`, MM0 and verifier sources. The verifier-correctness and x86/MMC
+  projects are reuse candidates only where their actual proof coverage applies.
+- Davis and Myreen, [The Milawa proof checker](https://www.cl.cam.ac.uk/~mom22/2015-jar-milawa.pdf),
+  for the verified checker hierarchy and practical execution model.
+- Sterling and Angiuli, [Normalization for Cubical Type Theory](https://arxiv.org/abs/2101.11479),
+  and Cavallo and Harper, [Higher Inductive Types in Cubical Computational Type Theory](https://arxiv.org/abs/1801.01568),
+  as techniques to compare against AnTT, not automatic AnTT models.
+- The [Andromeda extensible type-checking algorithm](https://arxiv.org/abs/2103.07397)
+  and [finitary type theories](https://arxiv.org/abs/2112.00539) for intrinsic
+  rule presentations and modular checker design. Lean/Aeneas can help discover
+  invariants but is not an operational dependency or certificate.
 
 ## Immediate design review and next steps
 
