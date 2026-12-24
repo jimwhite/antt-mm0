@@ -44,7 +44,8 @@ proves a fresh release capture rather than normalizing this debug fixture.
 
 `proof/` contains the exact request, fixed-theory-plus-request `proof.mm0`, the
 independently verified `proof.mmb`, reproduction-only MM1/support sources, and a
-manifest. Verify without Rattle, AnTT, or MM1:
+manifest. The copied Peano sources come from the pinned MM0 revision and retain
+their CC0 terms in `proof/LICENSE.txt`. Verify without Rattle, AnTT, or MM1:
 
 ```sh
 MM0_C=/path/to/mm0-c cargo run --locked -- verify \

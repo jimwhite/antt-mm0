@@ -16,7 +16,10 @@ jobs:
           fetch-depth: 1
       - name: Run complete milestone gate in Linux Docker
         run: |
-          docker run --rm --init \
+          mkdir -p "$RUNNER_TEMP/antt-mm0-docker-config"
+          printf '{"auths":{}}\n' > "$RUNNER_TEMP/antt-mm0-docker-config/config.json"
+          DOCKER_CONFIG="$RUNNER_TEMP/antt-mm0-docker-config" \
+            docker run --rm --init \
             -e CARGO_BUILD_JOBS=1 \
             -v "$GITHUB_WORKSPACE:/work" -w /work \
             rust:1.100-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d \

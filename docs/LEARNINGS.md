@@ -150,7 +150,10 @@ did not remove that host linker error. CI now runs all steps in a pinned Linux
 Docker image, avoiding the macOS linker from the critical path. GitHub then
 rejected job-level `container:` because container jobs require Linux runners,
 so the macOS workflow uses an explicit `docker run` and one complete
-`scripts/ci-linux.sh` gate. Scripts still honor `CARGO_TARGET_DIR`; this is build
+`scripts/ci-linux.sh` gate. The first explicit pull also hit a locked macOS
+keychain through Docker's credential helper; CI now uses an isolated
+`DOCKER_CONFIG` with no helper for the public image rather than requesting an
+interactive unlock. Scripts still honor `CARGO_TARGET_DIR`; this is build
 infrastructure, not a change to the trusted verification path. Local Docker checks also need an isolated target
 directory: reusing host-built binaries across different glibc versions produced
 loader errors until the container built in its own target path.

@@ -24,5 +24,6 @@ elif [[ ${MATCH_FIXTURES:-1} == 1 && -d "$ROOT/fixtures/e1/proof" ]]; then
   cmp "$OUT/proof.mm0" "$ROOT/fixtures/e1/proof/proof.mm0"
   cmp "$OUT/proof.mmb" "$ROOT/fixtures/e1/proof/proof.mmb"
   cmp "$OUT/request.bin" "$ROOT/fixtures/e1/proof/request.bin"
+  cmp "$OUT/LICENSE.txt" "$ROOT/fixtures/e1/proof/LICENSE.txt"
   echo 'fresh proof matches checked-in proof bundle'
 fi

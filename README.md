@@ -138,5 +138,7 @@ convenience, not independent evidence of the desired contract.
 - `docs/`: plan, TCB, discrepancies, and measured baseline
 
 Upstream golden vectors retain their Apache-2.0 license under
-`fixtures/upstream/`. MM0's Peano sources are used from the pinned CC0 upstream
-checkout rather than copied into this repository's source license.
+`fixtures/upstream/`. The Peano sources retained for proof reproduction under
+`fixtures/e1/proof/` come from the pinned MM0 checkout and are CC0; their license
+is included as `LICENSE.txt`. The repository's own implementation remains under
+the root GPL-3.0 license.

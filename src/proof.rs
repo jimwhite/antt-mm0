@@ -73,6 +73,8 @@ pub fn prove(package_dir: &Path, request_path: &Path, output: &Path) -> Result<(
                 ))
             })?;
         }
+        fs::copy(mm0_root.join("LICENSE.txt"), temp.join("LICENSE.txt"))
+            .map_err(|e| Error::missing(format!("cannot copy pinned MM0 CC0 license: {e}")))?;
         package::write_new(&temp.join("e1-base.mm1"), BASE_MM1.as_bytes())?;
         let mm1 = generate_mm1_proof(&request)?;
         package::write_new(&temp.join("proof.mm1"), mm1.as_bytes())?;
