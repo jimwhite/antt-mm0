@@ -5,7 +5,8 @@ PROOF=${PROOF:-"$ROOT/build/e1-proof"}
 REQUEST=${REQUEST:-"$ROOT/fixtures/e1/request.bin"}
 PACKAGE=${PACKAGE:-"$ROOT/fixtures/e1/package"}
 : "${MM0_C:?set MM0_C to the parser-enabled C verifier}"
-BIN="$ROOT/target/debug/antt-mm0"
+TARGET_DIR=${CARGO_TARGET_DIR:-"$ROOT/target"}
+BIN="$TARGET_DIR/debug/antt-mm0"
 WORK="$ROOT/build/e1-proof-attacks"
 rm -rf "$WORK"
 mkdir -p "$WORK"
