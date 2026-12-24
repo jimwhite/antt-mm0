@@ -20,7 +20,10 @@ jobs:
       ANTT_CORE: ${{ github.workspace }}/.ci/rattle/antt/target/release/antt-core
       MATCH_FIXTURES: 0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          fetch-depth: 1
       - name: Prepare isolated CI directory
         run: rm -rf .ci && mkdir -p .ci
       - name: Install pinned Rust toolchains
