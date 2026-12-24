@@ -11,6 +11,7 @@ jobs:
     runs-on: self-hosted
     env:
       CARGO_BUILD_JOBS: 1
+      CARGO_TARGET_DIR: /tmp/antt-mm0-target
       RATTLE_ROOT: ${{ github.workspace }}/.ci/rattle
       MM0_ROOT: ${{ github.workspace }}/.ci/mm0
       MM0_BIN: ${{ github.workspace }}/.ci/mm0-bin
@@ -25,7 +26,7 @@ jobs:
           ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Prepare isolated CI directory
-        run: rm -rf .ci && mkdir -p .ci
+        run: rm -rf .ci /tmp/antt-mm0-target && mkdir -p .ci
       - name: Install pinned Rust toolchains
         run: |
           rustup toolchain install nightly-2026-08-15 --profile minimal

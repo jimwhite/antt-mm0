@@ -17,8 +17,10 @@ producers**, not the root of trust.
   consistency, native extensions, Rattle MIR/ELF, verified checker binaries, or
   browser deployment.
 
-See [the refined plan](docs/PLAN.md), [trust boundary](docs/TRUST_BOUNDARY.md),
-[baseline evidence](docs/BASELINE.md), [request/byte grammar](spec/REQUEST.md),
+Start with [future-worker guidance](AGENTS.md). See the
+[complete project plan](docs/PLAN.md), [trust boundary](docs/TRUST_BOUNDARY.md),
+[baseline evidence](docs/BASELINE.md), [implementation learnings](docs/LEARNINGS.md),
+[developer/operator how-to](docs/HOWTO.md), [request/byte grammar](spec/REQUEST.md),
 and [discrepancy log](docs/DISCREPANCIES.md).
 
 ## Design

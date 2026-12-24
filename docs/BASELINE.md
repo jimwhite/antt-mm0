@@ -48,8 +48,8 @@ completed successfully in about 19 minutes. It produced a dedicated 5,359-byte,
 eight-item E1 export with a clean trust report, and both upstream kernels accepted
 the source as a differential oracle. The producer's build string is recorded in
 the captured export and is not an independent-verification dependency. No claim
-is made that local release-mode capture succeeded. CI uses the provided self-hosted runner for a release build
-and proves a fresh release capture. Because the producer intentionally includes
+is made that local release-mode capture succeeded. CI uses the provided
+self-hosted runner for a release build and proves a fresh release capture. Because the producer intentionally includes
 its build profile in the header, release and debug exports are separate exact
 fixtures and are never normalized to pretend byte equality.
 

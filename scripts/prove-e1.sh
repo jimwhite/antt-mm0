@@ -13,8 +13,9 @@ cargo build --locked --manifest-path "$ROOT/Cargo.toml"
 cargo run --locked --manifest-path "$ROOT/Cargo.toml" -- \
   prove --package "$PACKAGE" --request "$REQUEST" --profile e1 -o "$OUT"
 # Simulate a verifier host with no producer/compiler environment.
+TARGET_DIR=${CARGO_TARGET_DIR:-"$ROOT/target"}
 env -i PATH=/usr/local/bin:/usr/bin:/bin MM0_C="$MM0_C" \
-  "$ROOT/target/debug/antt-mm0" verify --request "$REQUEST" --proof "$OUT"
+  "$TARGET_DIR/debug/antt-mm0" verify --request "$REQUEST" --proof "$OUT"
 if [[ ${UPDATE_FIXTURES:-0} == 1 ]]; then
   rm -rf "$ROOT/fixtures/e1/proof"
   cp -a "$OUT" "$ROOT/fixtures/e1/proof"
