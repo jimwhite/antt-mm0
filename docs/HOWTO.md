@@ -120,6 +120,11 @@ export ANTT_EXPORT="$RATTLE_ROOT/antt/target/release/antt-export"
 export ANTT_CORE="$RATTLE_ROOT/antt/target/release/antt-core"
 ```
 
+If `CARGO_TARGET_DIR` is overridden, producer binaries are instead under
+`$CARGO_TARGET_DIR/release/` (or `debug/` for the low-memory profile). Set
+`ANTT_EXPORT` and `ANTT_CORE` to that same absolute target path; do not leave them
+pointing at `RATTLE_ROOT/antt/target`.
+
 On a low-memory host, use the debug profile and corresponding binary paths:
 
 ```sh

@@ -160,7 +160,10 @@ directory: reusing host-built binaries across different glibc versions produced
 loader errors until the container built in its own target path. The official
 image's active toolchain can be named `1.100.1` rather than `stable`, so installing
 clippy with `--toolchain stable` left the active toolchain without it. CI installs
-clippy and rustfmt for the active toolchain instead.
+clippy and rustfmt for the active toolchain instead. A shared
+`CARGO_TARGET_DIR` also redirects upstream AnTT binaries, so `ANTT_EXPORT` and
+`ANTT_CORE` must be derived from that absolute target path rather than the
+upstream default `antt/target` directory.
 
 A queued, waiting-for-approval, checkout-failing, or build-failing workflow is
 not a green validation. Conversely, these infrastructure outcomes say nothing

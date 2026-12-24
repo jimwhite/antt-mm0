@@ -5,13 +5,17 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-1}
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/antt-mm0-target}
+case "$CARGO_TARGET_DIR" in
+  /*) ;;
+  *) export CARGO_TARGET_DIR="$ROOT/$CARGO_TARGET_DIR" ;;
+esac
 export RATTLE_ROOT="$ROOT/.ci/rattle"
 export MM0_ROOT="$ROOT/.ci/mm0"
 export MM0_BIN="$ROOT/.ci/mm0-bin"
 export MM0_C="$MM0_BIN/mm0-c"
 export MM0_RS="$MM0_BIN/mm0-rs"
-export ANTT_EXPORT="$RATTLE_ROOT/antt/target/release/antt-export"
-export ANTT_CORE="$RATTLE_ROOT/antt/target/release/antt-core"
+export ANTT_EXPORT="$CARGO_TARGET_DIR/release/antt-export"
+export ANTT_CORE="$CARGO_TARGET_DIR/release/antt-core"
 export MATCH_FIXTURES=0
 
 [[ $(uname -s) == Linux ]] || { echo 'ci-linux.sh must run inside Linux Docker' >&2; exit 4; }
