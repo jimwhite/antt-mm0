@@ -1,0 +1,22 @@
+{
+  "name": "AnTT MM0",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "workspaceFolder": "/workspaces/antt-mm0",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/antt-mm0,type=bind",
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=antt-mm0-cargo-registry-${devcontainerId},target=/usr/local/cargo/registry,type=volume",
+    "source=antt-mm0-cargo-target-${devcontainerId},target=/cargo-target,type=volume"
+  ],
+  "postCreateCommand": "scripts/bootstrap-mm0.sh && scripts/validate-mm0.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer"
+      ]
+    }
+  }
+}

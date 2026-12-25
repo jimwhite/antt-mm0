@@ -60,6 +60,19 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
+### VS Code devcontainer
+
+With the Dev Containers extension installed, run **Dev Containers: Reopen in
+Container** from the repository folder. The devcontainer uses the pinned Linux
+image from `upstream.lock` and provides Rust 1.100, the AnTT nightly toolchain,
+GCC, Git, Python, and rust-analyzer. First-time setup builds the locked MM0
+checkout in the ignored `build/mm0/` directory, runs its positive and negative
+smoke tests, and configures `MM0_ROOT`, `MM0_C`, and `MM0_RS`.
+
+Cargo's registry and target directory use per-container volumes. The Rattle
+checkout and producer binaries are not prebuilt; follow the producer steps below
+when fresh captures or differential checks are needed.
+
 Build the pinned MM0 tools and validate the trusted seed:
 
 ```sh
